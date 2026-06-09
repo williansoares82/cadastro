@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,.15);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        textarea {
+            resize: none;
+            height: 100px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: #28a745;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #218838;
+        }
+        #resultado {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Cadastro</h2>
+        <form id="formCadastro">
+            <div class="input-group">
+                <label>Nome</label>
+                <input type="text" id="nome" required>
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="input-group">
+                <label>Mensagem</label>
+                <textarea id="mensagem" required></textarea>
+            </div>
+            <button type="submit">Salvar Cadastro</button>
+        </form>
+        <div id="resultado"></div>
+    </div>
+
+<script>
+    // 1. LEMBRE-SE: Toda vez que mudar o código no Apps Script, 
+    // gere uma NOVA IMPLANTAÇÃO e cole o NOVO link aqui embaixo!
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwfgavMC40w4oKED9iQYQWlDclUSQl3tsI6-L_AgDZSOAKKg6Fn934QFQ_4xCDPet9A/exec";
+
+    document.getElementById("formCadastro").addEventListener("submit", async function(e) {
+        // Garante de forma agressiva que a página NÃO vai recarregar
+        e.preventDefault(); 
+        
+        const resultado = document.getElementById("resultado");
+        resultado.style.color = "blue";
+        resultado.innerHTML = "Tentando enviar...";
+
+        // Coleta os dados
+        const dados = {
+            nome: document.getElementById("nome").value,
+            email: document.getElementById("email").value,
+            mensagem: document.getElementById("mensagem").value
+        };
+        
+        try {
+            // Usamos text/plain para "enganar" a trava do Google e evitar o erro silencioso
+            const resposta = await fetch(URL_SCRIPT, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain" 
+                },
+                body: JSON.stringify(dados)
+            });
+            
+            const json = await resposta.json();
+            
+            if (json.status === "sucesso") {
+                resultado.style.color = "green";
+                resultado.innerHTML = "Cadastro realizado com sucesso!";
+                document.getElementById("formCadastro").reset();
+            } else {
+                resultado.style.color = "red";
+                resultado.innerHTML = "Erro no servidor: " + json.mensagem;
+            }
+        } catch (erro) {
+            resultado.style.color = "red";
+            resultado.innerHTML = "Erro de conexão detectado.";
+            console.error("Detalhes do erro capturado:", erro);
+        }
+    });
+</script>
+</body>
+</html>
